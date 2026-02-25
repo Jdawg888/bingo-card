@@ -32,8 +32,139 @@
       font-size: clamp(0.65rem, 2.5vw, 0.85rem);
       letter-spacing: 0.1em;
       color: #888;
-      margin-bottom: 16px;
+      margin-bottom: 20px;
       text-transform: uppercase;
+    }
+
+    /* ── SETUP SCREEN ── */
+    #setup-screen {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+
+    .setup-card {
+      background: #1c1c2e;
+      border: 1px solid #2a2a40;
+      border-radius: 14px;
+      padding: 24px 20px;
+      width: 100%;
+    }
+
+    .setup-intro {
+      font-size: 0.82rem;
+      color: #888;
+      text-align: center;
+      margin-bottom: 20px;
+      line-height: 1.5;
+      letter-spacing: 0.02em;
+    }
+
+    .setup-intro span {
+      color: #f0c040;
+    }
+
+    .custom-inputs {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .input-num {
+      font-size: 0.7rem;
+      color: #555;
+      width: 16px;
+      text-align: right;
+      flex-shrink: 0;
+      letter-spacing: 0.05em;
+    }
+
+    .custom-input {
+      flex: 1;
+      background: #0f0f1a;
+      border: 1px solid #2a2a40;
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-size: 0.85rem;
+      color: #d0d0e8;
+      font-family: 'Georgia', serif;
+      outline: none;
+      transition: border-color 0.15s;
+      /* Mobile: prevent zoom on focus (font-size >= 16px) */
+      font-size: 16px;
+    }
+
+    .custom-input::placeholder {
+      color: #3a3a55;
+      font-size: 0.8rem;
+    }
+
+    .custom-input:focus {
+      border-color: #f0c04088;
+    }
+
+    .custom-input.has-value {
+      border-color: #f0c04055;
+      color: #fff;
+    }
+
+    .char-count {
+      font-size: 0.6rem;
+      color: #3a3a55;
+      width: 28px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .char-count.warn { color: #f0804088; }
+
+    .start-btn {
+      width: 100%;
+      padding: 14px;
+      background: #f0c040;
+      color: #0f0f1a;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: transform 0.1s, opacity 0.15s;
+      touch-action: manipulation;
+    }
+
+    .start-btn:hover { transform: scale(1.02); }
+    .start-btn:active { transform: scale(0.98); }
+
+    .skip-link {
+      margin-top: 14px;
+      font-size: 0.72rem;
+      color: #444;
+      cursor: pointer;
+      letter-spacing: 0.05em;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      transition: color 0.15s;
+    }
+    .skip-link:hover { color: #888; }
+
+    /* ── GAME SCREEN ── */
+    #game-screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
     }
 
     .grid {
@@ -69,7 +200,6 @@
       border: 2px solid #2a2a40;
       border-radius: 8px;
       padding: clamp(4px, 1.5vw, 10px) clamp(3px, 1vw, 8px);
-      /* Square cells using aspect-ratio */
       aspect-ratio: 1;
       display: flex;
       align-items: center;
@@ -85,10 +215,7 @@
       color: #d0d0e8;
     }
 
-    .cell:hover {
-      border-color: #f0c040aa;
-      background: #23233a;
-    }
+    .cell:hover { border-color: #f0c040aa; background: #23233a; }
 
     .cell.marked {
       background: #f0c040;
@@ -112,7 +239,6 @@
       100% { opacity: 0; }
     }
 
-    /* FREE space */
     .cell.free {
       background: #f0c040;
       border-color: #f0c040;
@@ -122,7 +248,31 @@
       cursor: default;
     }
 
-    /* Unlikely squares - subtle indicator */
+    /* Custom squares - teal tint */
+    .cell.custom {
+      border-color: #2a4a4a;
+      color: #80d0c8;
+    }
+
+    .cell.custom .tag {
+      position: absolute;
+      top: 3px;
+      right: 4px;
+      font-size: clamp(0.38rem, 1.4vw, 0.52rem);
+      background: #1a3a3a;
+      color: #60c0b8;
+      padding: 1px 4px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .cell.custom.marked .tag {
+      background: #0f0f1a88;
+      color: #0f0f1a;
+    }
+
+    /* Unlikely squares - purple tint */
     .cell.unlikely {
       border-color: #44344a;
       color: #a0a0c0;
@@ -132,7 +282,7 @@
       position: absolute;
       top: 3px;
       right: 4px;
-      font-size: clamp(0.4rem, 1.5vw, 0.55rem);
+      font-size: clamp(0.38rem, 1.4vw, 0.52rem);
       background: #44344a;
       color: #c890e8;
       padding: 1px 4px;
@@ -141,8 +291,9 @@
       letter-spacing: 0.05em;
     }
 
-    .cell.unlikely.marked .tag {
-      background: #0f0f1aaa;
+    .cell.unlikely.marked .tag,
+    .cell.custom.marked .tag {
+      background: #0f0f1a88;
       color: #0f0f1a;
     }
 
@@ -159,9 +310,7 @@
       gap: 16px;
     }
 
-    #bingo-banner.show {
-      display: flex;
-    }
+    #bingo-banner.show { display: flex; }
 
     .bingo-text {
       font-size: clamp(3.5rem, 18vw, 7rem);
@@ -195,7 +344,6 @@
       cursor: pointer;
       letter-spacing: 0.05em;
       transition: transform 0.1s;
-      /* Bigger tap target on mobile */
       min-width: 160px;
       touch-action: manipulation;
     }
@@ -220,14 +368,10 @@
       text-transform: uppercase;
       transition: all 0.15s;
       touch-action: manipulation;
-      /* Comfortable tap target */
       min-height: 44px;
     }
 
-    .btn:hover {
-      color: #f0c040;
-      border-color: #f0c040;
-    }
+    .btn:hover { color: #f0c040; border-color: #f0c040; }
 
     .score-label {
       font-size: 0.75rem;
@@ -237,7 +381,6 @@
       text-transform: uppercase;
     }
 
-    /* Landscape phone: tighten vertical spacing */
     @media (max-height: 500px) and (orientation: landscape) {
       body { padding: 8px; justify-content: flex-start; }
       h1 { font-size: 1.2rem; margin-bottom: 2px; }
@@ -252,23 +395,55 @@
   <h1>BINGO</h1>
   <p class="subtitle">Live commentary edition</p>
 
-  <div class="header-row">
-    <div class="header-cell">B</div>
-    <div class="header-cell">I</div>
-    <div class="header-cell">N</div>
-    <div class="header-cell">G</div>
-    <div class="header-cell">O</div>
+  <!-- SETUP SCREEN -->
+  <div id="setup-screen">
+    <div class="setup-card">
+      <p class="setup-intro">
+        Add up to <span>3 custom squares</span> and they'll be shuffled into your card.<br>Leave blank to skip.
+      </p>
+      <div class="custom-inputs">
+        <div class="input-row">
+          <span class="input-num">1</span>
+          <input class="custom-input" id="c1" type="text" maxlength="40" placeholder="Your custom square…" autocomplete="off" />
+          <span class="char-count" id="cc1"></span>
+        </div>
+        <div class="input-row">
+          <span class="input-num">2</span>
+          <input class="custom-input" id="c2" type="text" maxlength="40" placeholder="Your custom square…" autocomplete="off" />
+          <span class="char-count" id="cc2"></span>
+        </div>
+        <div class="input-row">
+          <span class="input-num">3</span>
+          <input class="custom-input" id="c3" type="text" maxlength="40" placeholder="Your custom square…" autocomplete="off" />
+          <span class="char-count" id="cc3"></span>
+        </div>
+      </div>
+      <button class="start-btn" onclick="startGame()">Generate My Card</button>
+    </div>
+    <span class="skip-link" onclick="startGame()">Skip → just give me a card</span>
   </div>
 
-  <div class="grid" id="grid"></div>
+  <!-- GAME SCREEN -->
+  <div id="game-screen">
+    <div class="header-row">
+      <div class="header-cell">B</div>
+      <div class="header-cell">I</div>
+      <div class="header-cell">N</div>
+      <div class="header-cell">G</div>
+      <div class="header-cell">O</div>
+    </div>
 
-  <p class="score-label" id="score-label">0 squares marked</p>
+    <div class="grid" id="grid"></div>
 
-  <div class="controls">
-    <button class="btn" onclick="resetBoard()">Reset Board</button>
-    <button class="btn" onclick="shuffleBoard()">Shuffle</button>
+    <p class="score-label" id="score-label">0 squares marked</p>
+
+    <div class="controls">
+      <button class="btn" onclick="resetBoard()">Reset</button>
+      <button class="btn" onclick="newCard()">New Card</button>
+    </div>
   </div>
 
+  <!-- BINGO BANNER -->
   <div id="bingo-banner">
     <div class="bingo-text">BINGO!</div>
     <div class="bingo-sub">You got five in a row!</div>
@@ -300,34 +475,79 @@
       { text: '"When I was a\nprivate investigator"' },
     ];
 
-    // 25 cells: 14 regular + 4 unlikely + 1 FREE (center) = 19 unique, need 24 + FREE
-    // We have 18 content squares + FREE for center = 19 used, pad if needed
-    // Grid: 5x5 = 25. Center (index 12) = FREE. So 24 other slots.
-    // 14 regular + 4 unlikely = 18 squares. We need 24 non-free slots.
-    // Repeat some regulars to fill if needed, or just use all 18 and mark 6 as empty/repeat.
-    // Better: shuffle all 18, fill 24 slots repeating as needed, then set center to FREE.
-
-    let cellData = []; // array of 25: { text, unlikely, marked, free }
+    let cellData = [];
     let bingoShown = false;
+    let customSquares = [];
+
+    // ── Char counters ──
+    ['c1','c2','c3'].forEach((id, i) => {
+      const input = document.getElementById(id);
+      const counter = document.getElementById('cc' + (i + 1));
+      input.addEventListener('input', () => {
+        const len = input.value.length;
+        counter.textContent = len > 0 ? `${len}/40` : '';
+        counter.className = 'char-count' + (len > 30 ? ' warn' : '');
+        input.classList.toggle('has-value', len > 0);
+      });
+      // Enter key advances to next input or starts game
+      input.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          const inputs = ['c1','c2','c3'];
+          const next = inputs[i + 1];
+          if (next) document.getElementById(next).focus();
+          else startGame();
+        }
+      });
+    });
+
+    function startGame() {
+      // Collect non-empty custom squares
+      customSquares = ['c1','c2','c3']
+        .map(id => document.getElementById(id).value.trim())
+        .filter(v => v.length > 0)
+        .slice(0, 3);
+
+      document.getElementById('setup-screen').style.display = 'none';
+      document.getElementById('game-screen').style.display = 'flex';
+
+      cellData = buildCells();
+      renderGrid();
+    }
 
     function buildCells() {
-      // Build pool of 24 items (18 unique + 6 duplicates from regular)
-      let pool = [...REGULAR.map(t => ({ text: t, unlikely: false })),
-                  ...UNLIKELY.map(u => ({ text: u.text, unlikely: true }))];
-      // Pad to 24 with duplicates from regular
-      while (pool.length < 24) {
+      // Start with regular + unlikely pool
+      let pool = [
+        ...REGULAR.map(t => ({ text: t, unlikely: false, custom: false })),
+        ...UNLIKELY.map(u => ({ text: u.text, unlikely: true, custom: false })),
+      ];
+
+      // Add custom squares (tagged separately, guaranteed to appear)
+      const customItems = customSquares.map(t => ({ text: t, unlikely: false, custom: true }));
+
+      // We need 24 non-free slots total
+      // Reserve slots for custom squares, fill rest from pool
+      const remainingSlots = 24 - customItems.length;
+
+      // Pad pool to fill remaining slots
+      while (pool.length < remainingSlots) {
         const extra = REGULAR[Math.floor(Math.random() * REGULAR.length)];
-        pool.push({ text: extra, unlikely: false });
+        pool.push({ text: extra, unlikely: false, custom: false });
       }
+
+      // Trim pool to exactly what we need, then merge with custom
       shuffle(pool);
-      // Insert FREE at center (index 12)
+      const trimmed = pool.slice(0, remainingSlots);
+      const allItems = [...trimmed, ...customItems];
+      shuffle(allItems);
+
+      // Build 25 cells, FREE at center (index 12)
       const cells = [];
       for (let i = 0; i < 25; i++) {
         if (i === 12) {
-          cells.push({ text: 'FREE', unlikely: false, marked: true, free: true });
+          cells.push({ text: 'FREE', unlikely: false, custom: false, marked: true, free: true });
         } else {
           const idx = i < 12 ? i : i - 1;
-          cells.push({ ...pool[idx], marked: false, free: false });
+          cells.push({ ...allItems[idx], marked: false, free: false });
         }
       }
       return cells;
@@ -345,8 +565,24 @@
       grid.innerHTML = '';
       cellData.forEach((cell, i) => {
         const div = document.createElement('div');
-        div.className = 'cell' + (cell.unlikely ? ' unlikely' : '') + (cell.marked ? ' marked' : '') + (cell.free ? ' free' : '');
-        div.innerHTML = cell.free ? '<span>★ FREE ★</span>' : (cell.unlikely ? `<span class="tag">Rare</span>${cell.text.replace(/\n/g, '<br>')}` : cell.text.replace(/\n/g, '<br>'));
+
+        let cls = 'cell';
+        if (cell.free)     cls += ' free';
+        if (cell.unlikely) cls += ' unlikely';
+        if (cell.custom)   cls += ' custom';
+        if (cell.marked)   cls += ' marked';
+        div.className = cls;
+
+        if (cell.free) {
+          div.innerHTML = '<span>★ FREE ★</span>';
+        } else if (cell.custom) {
+          div.innerHTML = `<span class="tag">Mine</span>${cell.text.replace(/\n/g, '<br>')}`;
+        } else if (cell.unlikely) {
+          div.innerHTML = `<span class="tag">Rare</span>${cell.text.replace(/\n/g, '<br>')}`;
+        } else {
+          div.innerHTML = cell.text.replace(/\n/g, '<br>');
+        }
+
         if (!cell.free) {
           div.addEventListener('click', () => toggleCell(i));
         }
@@ -363,20 +599,18 @@
 
     function updateScore() {
       const count = cellData.filter(c => c.marked).length;
-      document.getElementById('score-label').textContent = `${count} square${count !== 1 ? 's' : ''} marked`;
+      document.getElementById('score-label').textContent =
+        `${count} square${count !== 1 ? 's' : ''} marked`;
     }
 
     function checkBingo() {
-      const m = (i) => cellData[i].marked;
-      // Rows
+      const m = i => cellData[i].marked;
       for (let r = 0; r < 5; r++) {
         if ([0,1,2,3,4].every(c => m(r*5+c))) { showBingo(); return; }
       }
-      // Cols
       for (let c = 0; c < 5; c++) {
         if ([0,1,2,3,4].every(r => m(r*5+c))) { showBingo(); return; }
       }
-      // Diagonals
       if ([0,6,12,18,24].every(m)) { showBingo(); return; }
       if ([4,8,12,16,20].every(m)) { showBingo(); return; }
     }
@@ -398,16 +632,19 @@
       dismissBingo();
     }
 
-    function shuffleBoard() {
+    function newCard() {
+      // Go back to setup screen
       bingoShown = false;
-      cellData = buildCells();
-      renderGrid();
       dismissBingo();
+      document.getElementById('game-screen').style.display = 'none';
+      document.getElementById('setup-screen').style.display = 'flex';
+      // Clear inputs
+      ['c1','c2','c3'].forEach((id, i) => {
+        document.getElementById(id).value = '';
+        document.getElementById(id).classList.remove('has-value');
+        document.getElementById('cc' + (i+1)).textContent = '';
+      });
     }
-
-    // Init
-    cellData = buildCells();
-    renderGrid();
   </script>
 </body>
 </html>
