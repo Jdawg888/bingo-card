@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bingo Card</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Georgia', serif;
+      background: #0f0f1a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      color: #fff;
+    }
+
+    h1 {
+      font-size: clamp(1.4rem, 6vw, 2.2rem);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      color: #f0c040;
+      text-shadow: 0 0 24px #f0c04088;
+    }
+
+    .subtitle {
+      font-size: clamp(0.65rem, 2.5vw, 0.85rem);
+      letter-spacing: 0.1em;
+      color: #888;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: clamp(3px, 1vw, 6px);
+      width: 100%;
+      max-width: 680px;
+    }
+
+    .header-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: clamp(3px, 1vw, 6px);
+      width: 100%;
+      max-width: 680px;
+      margin-bottom: clamp(3px, 1vw, 6px);
+    }
+
+    .header-cell {
+      background: #f0c040;
+      color: #0f0f1a;
+      font-size: clamp(1rem, 4vw, 1.6rem);
+      font-weight: 900;
+      text-align: center;
+      padding: clamp(6px, 2vw, 10px);
+      border-radius: 6px;
+      letter-spacing: 0.05em;
+    }
+
+    .cell {
+      background: #1c1c2e;
+      border: 2px solid #2a2a40;
+      border-radius: 8px;
+      padding: clamp(4px, 1.5vw, 10px) clamp(3px, 1vw, 8px);
+      /* Square cells using aspect-ratio */
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: clamp(0.5rem, 2.2vw, 0.78rem);
+      line-height: 1.3;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      position: relative;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      color: #d0d0e8;
+    }
+
+    .cell:hover {
+      border-color: #f0c040aa;
+      background: #23233a;
+    }
+
+    .cell.marked {
+      background: #f0c040;
+      border-color: #f0c040;
+      color: #0f0f1a;
+      font-weight: 700;
+    }
+
+    .cell.marked::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 8px;
+      background: radial-gradient(circle, #ffffffaa 0%, transparent 70%);
+      pointer-events: none;
+      animation: flash 0.3s ease;
+    }
+
+    @keyframes flash {
+      0% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    /* FREE space */
+    .cell.free {
+      background: #f0c040;
+      border-color: #f0c040;
+      color: #0f0f1a;
+      font-weight: 900;
+      font-size: clamp(0.6rem, 2.5vw, 1rem);
+      cursor: default;
+    }
+
+    /* Unlikely squares - subtle indicator */
+    .cell.unlikely {
+      border-color: #44344a;
+      color: #a0a0c0;
+    }
+
+    .cell.unlikely .tag {
+      position: absolute;
+      top: 3px;
+      right: 4px;
+      font-size: clamp(0.4rem, 1.5vw, 0.55rem);
+      background: #44344a;
+      color: #c890e8;
+      padding: 1px 4px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .cell.unlikely.marked .tag {
+      background: #0f0f1aaa;
+      color: #0f0f1a;
+    }
+
+    /* BINGO banner */
+    #bingo-banner {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #0f0f1acc;
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    #bingo-banner.show {
+      display: flex;
+    }
+
+    .bingo-text {
+      font-size: clamp(3.5rem, 18vw, 7rem);
+      font-weight: 900;
+      color: #f0c040;
+      letter-spacing: 0.1em;
+      text-shadow: 0 0 60px #f0c04099, 0 0 120px #f0c04044;
+      animation: pulse 1s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.06); }
+    }
+
+    .bingo-sub {
+      font-size: clamp(0.85rem, 3vw, 1.1rem);
+      color: #ccc;
+      letter-spacing: 0.08em;
+    }
+
+    .dismiss-btn {
+      margin-top: 20px;
+      padding: 14px 40px;
+      background: #f0c040;
+      color: #0f0f1a;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 0.05em;
+      transition: transform 0.1s;
+      /* Bigger tap target on mobile */
+      min-width: 160px;
+      touch-action: manipulation;
+    }
+
+    .dismiss-btn:hover { transform: scale(1.04); }
+
+    .controls {
+      margin-top: 16px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 12px 20px;
+      background: transparent;
+      color: #888;
+      border: 1px solid #333;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: all 0.15s;
+      touch-action: manipulation;
+      /* Comfortable tap target */
+      min-height: 44px;
+    }
+
+    .btn:hover {
+      color: #f0c040;
+      border-color: #f0c040;
+    }
+
+    .score-label {
+      font-size: 0.75rem;
+      color: #555;
+      margin-top: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* Landscape phone: tighten vertical spacing */
+    @media (max-height: 500px) and (orientation: landscape) {
+      body { padding: 8px; justify-content: flex-start; }
+      h1 { font-size: 1.2rem; margin-bottom: 2px; }
+      .subtitle { margin-bottom: 8px; }
+      .controls { margin-top: 8px; }
+      .score-label { margin-top: 6px; }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>BINGO</h1>
+  <p class="subtitle">Live commentary edition</p>
+
+  <div class="header-row">
+    <div class="header-cell">B</div>
+    <div class="header-cell">I</div>
+    <div class="header-cell">N</div>
+    <div class="header-cell">G</div>
+    <div class="header-cell">O</div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <p class="score-label" id="score-label">0 squares marked</p>
+
+  <div class="controls">
+    <button class="btn" onclick="resetBoard()">Reset Board</button>
+    <button class="btn" onclick="shuffleBoard()">Shuffle</button>
+  </div>
+
+  <div id="bingo-banner">
+    <div class="bingo-text">BINGO!</div>
+    <div class="bingo-sub">You got five in a row!</div>
+    <button class="dismiss-btn" onclick="dismissBingo()">Keep Playing</button>
+  </div>
+
+  <script>
+    const REGULAR = [
+      "Mentions\nagentic",
+      "Mentions\nOpus 4.6",
+      "iPhone changing\nthe world",
+      "Kelly is\na friend",
+      "Jorts",
+      "SC+",
+      "Goes off\nscript",
+      "Doesn't answer\nquestion asked",
+      '"Human"',
+      '"Interim"',
+      '"AI-first"',
+      "Question\nabout IPO",
+      "Workflows",
+      "TARS",
+    ];
+
+    const UNLIKELY = [
+      { text: "CEPTO" },
+      { text: "Chief of AI" },
+      { text: "Chief of staff\nsearch" },
+      { text: '"When I was a\nprivate investigator"' },
+    ];
+
+    // 25 cells: 14 regular + 4 unlikely + 1 FREE (center) = 19 unique, need 24 + FREE
+    // We have 18 content squares + FREE for center = 19 used, pad if needed
+    // Grid: 5x5 = 25. Center (index 12) = FREE. So 24 other slots.
+    // 14 regular + 4 unlikely = 18 squares. We need 24 non-free slots.
+    // Repeat some regulars to fill if needed, or just use all 18 and mark 6 as empty/repeat.
+    // Better: shuffle all 18, fill 24 slots repeating as needed, then set center to FREE.
+
+    let cellData = []; // array of 25: { text, unlikely, marked, free }
+    let bingoShown = false;
+
+    function buildCells() {
+      // Build pool of 24 items (18 unique + 6 duplicates from regular)
+      let pool = [...REGULAR.map(t => ({ text: t, unlikely: false })),
+                  ...UNLIKELY.map(u => ({ text: u.text, unlikely: true }))];
+      // Pad to 24 with duplicates from regular
+      while (pool.length < 24) {
+        const extra = REGULAR[Math.floor(Math.random() * REGULAR.length)];
+        pool.push({ text: extra, unlikely: false });
+      }
+      shuffle(pool);
+      // Insert FREE at center (index 12)
+      const cells = [];
+      for (let i = 0; i < 25; i++) {
+        if (i === 12) {
+          cells.push({ text: 'FREE', unlikely: false, marked: true, free: true });
+        } else {
+          const idx = i < 12 ? i : i - 1;
+          cells.push({ ...pool[idx], marked: false, free: false });
+        }
+      }
+      return cells;
+    }
+
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById('grid');
+      grid.innerHTML = '';
+      cellData.forEach((cell, i) => {
+        const div = document.createElement('div');
+        div.className = 'cell' + (cell.unlikely ? ' unlikely' : '') + (cell.marked ? ' marked' : '') + (cell.free ? ' free' : '');
+        div.innerHTML = cell.free ? '<span>★ FREE ★</span>' : (cell.unlikely ? `<span class="tag">Rare</span>${cell.text.replace(/\n/g, '<br>')}` : cell.text.replace(/\n/g, '<br>'));
+        if (!cell.free) {
+          div.addEventListener('click', () => toggleCell(i));
+        }
+        grid.appendChild(div);
+      });
+      updateScore();
+    }
+
+    function toggleCell(i) {
+      cellData[i].marked = !cellData[i].marked;
+      renderGrid();
+      checkBingo();
+    }
+
+    function updateScore() {
+      const count = cellData.filter(c => c.marked).length;
+      document.getElementById('score-label').textContent = `${count} square${count !== 1 ? 's' : ''} marked`;
+    }
+
+    function checkBingo() {
+      const m = (i) => cellData[i].marked;
+      // Rows
+      for (let r = 0; r < 5; r++) {
+        if ([0,1,2,3,4].every(c => m(r*5+c))) { showBingo(); return; }
+      }
+      // Cols
+      for (let c = 0; c < 5; c++) {
+        if ([0,1,2,3,4].every(r => m(r*5+c))) { showBingo(); return; }
+      }
+      // Diagonals
+      if ([0,6,12,18,24].every(m)) { showBingo(); return; }
+      if ([4,8,12,16,20].every(m)) { showBingo(); return; }
+    }
+
+    function showBingo() {
+      if (bingoShown) return;
+      bingoShown = true;
+      document.getElementById('bingo-banner').classList.add('show');
+    }
+
+    function dismissBingo() {
+      document.getElementById('bingo-banner').classList.remove('show');
+    }
+
+    function resetBoard() {
+      bingoShown = false;
+      cellData.forEach(c => { if (!c.free) c.marked = false; });
+      renderGrid();
+      dismissBingo();
+    }
+
+    function shuffleBoard() {
+      bingoShown = false;
+      cellData = buildCells();
+      renderGrid();
+      dismissBingo();
+    }
+
+    // Init
+    cellData = buildCells();
+    renderGrid();
+  </script>
+</body>
+</html>
